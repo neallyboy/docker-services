@@ -9,19 +9,19 @@ This repository contains multiple services configured to run using Docker. Below
 ### Run All Services
 To start all services defined in this repository:
 ```bash
-docker compose -f authentik/docker-compose.yml -f changedetection/docker-compose.yml -f dozzle/docker-compose.yml -f gotify/docker-compose.yml -f grafana/docker-compose.yml -f influxdb/docker-compose.yml -f it-tools/docker-compose.yml -f pulse/docker-compose.yml -f scrutiny/docker-compose.yml -f scrypted/docker-compose.yml -f semaphore/docker-compose.yml -f servarr/docker-compose.yml -f speedtest-tracker/docker-compose.yml -f uptime-kuma/docker-compose.yml -f wud/docker-compose.yml up -d
+docker compose -f authentik/docker-compose.yml -f changedetection/docker-compose.yml -f dozzle/docker-compose.yml -f gotify/docker-compose.yml -f grafana/docker-compose.yml -f influxdb/docker-compose.yml -f it-tools/docker-compose.yml -f open-webui/docker-compose.yml -f pulse/docker-compose.yml -f scrutiny/docker-compose.yml -f scrypted/docker-compose.yml -f semaphore/docker-compose.yml -f servarr/docker-compose.yml -f speedtest-tracker/docker-compose.yml -f uptime-kuma/docker-compose.yml -f wud/docker-compose.yml up -d
 ```
 
 ### Stop All Services
 To stop all services:
 ```bash
-docker compose -f authentik/docker-compose.yml -f changedetection/docker-compose.yml -f dozzle/docker-compose.yml -f gotify/docker-compose.yml -f grafana/docker-compose.yml -f influxdb/docker-compose.yml -f it-tools/docker-compose.yml -f pulse/docker-compose.yml -f scrutiny/docker-compose.yml -f scrypted/docker-compose.yml -f semaphore/docker-compose.yml -f servarr/docker-compose.yml -f speedtest-tracker/docker-compose.yml -f uptime-kuma/docker-compose.yml -f wud/docker-compose.yml down
+docker compose -f authentik/docker-compose.yml -f changedetection/docker-compose.yml -f dozzle/docker-compose.yml -f gotify/docker-compose.yml -f grafana/docker-compose.yml -f influxdb/docker-compose.yml -f it-tools/docker-compose.yml -f open-webui/docker-compose.yml -f pulse/docker-compose.yml -f scrutiny/docker-compose.yml -f scrypted/docker-compose.yml -f semaphore/docker-compose.yml -f servarr/docker-compose.yml -f speedtest-tracker/docker-compose.yml -f uptime-kuma/docker-compose.yml -f wud/docker-compose.yml down
 ```
 
 ### Update All Services
 To pull the latest images for all services:
 ```bash
-docker compose -f authentik/docker-compose.yml -f changedetection/docker-compose.yml -f dozzle/docker-compose.yml -f gotify/docker-compose.yml -f grafana/docker-compose.yml -f influxdb/docker-compose.yml -f it-tools/docker-compose.yml -f pulse/docker-compose.yml -f scrutiny/docker-compose.yml -f scrypted/docker-compose.yml -f semaphore/docker-compose.yml -f servarr/docker-compose.yml -f speedtest-tracker/docker-compose.yml -f uptime-kuma/docker-compose.yml -f wud/docker-compose.yml pull
+docker compose -f authentik/docker-compose.yml -f changedetection/docker-compose.yml -f dozzle/docker-compose.yml -f gotify/docker-compose.yml -f grafana/docker-compose.yml -f influxdb/docker-compose.yml -f it-tools/docker-compose.yml -f open-webui/docker-compose.yml -f pulse/docker-compose.yml -f scrutiny/docker-compose.yml -f scrypted/docker-compose.yml -f semaphore/docker-compose.yml -f servarr/docker-compose.yml -f speedtest-tracker/docker-compose.yml -f uptime-kuma/docker-compose.yml -f wud/docker-compose.yml pull
 ```
 
 ---
@@ -346,6 +346,28 @@ Each service has its own `.env` file for configuration. Ensure these files are p
   ```bash
   docker compose -f uptime-kuma/docker-compose.yml down
   ```
+
+---
+
+### 16. **Open WebUI**
+- **Purpose**: Chat front end for the local AI workers running in Ollama on the Mac mini (`qwen3-coder:30b`,
+  `gpt-oss:20b`). `http://192.168.10.41:3080`, or `https://openwebui.lan.digitalflex.ca` through NPM.
+- **Setup**: on first open, create the admin account (the first account is the admin). Sign-ups are off in the
+  compose file. The Mac must have "Expose Ollama to the network" on and keep 192.168.10.235.
+- **Update Command**:
+  ```bash
+  docker compose -f open-webui/docker-compose.yml pull
+  ```
+- **Start Command**:
+  The start command can be performed after the update command. The containers will be re-created using the latest local container
+  ```bash
+  docker compose -f open-webui/docker-compose.yml up -d
+  ```
+- **Stop Command**:
+  ```bash
+  docker compose -f open-webui/docker-compose.yml down
+  ```
+- Updated nightly by the Semaphore `update-docker-services` job (`:main` tag, digest watched by WUD).
 
 ---
 

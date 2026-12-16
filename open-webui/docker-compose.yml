@@ -1,0 +1,22 @@
+# Open WebUI: chat front end for the local AI workers in Ollama on the Mac mini.
+# Host port 3080 (3001 is semaphore, 3011 is uptime-kuma). Reached through NPM as
+# https://openwebui.lan.digitalflex.ca (Scheme http, websockets on).
+# Sign-ups stay off: the admin account was created on first open.
+# Data (SQLite, accounts, chats) lives in ./data, gitignored, on the LXC rootfs.
+# See infra/local-ai.md in homelab-ops.
+# Run with docker compose up -d
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    labels:
+      - wud.watch.digest=true
+    ports:
+      - 3080:8080
+    volumes:
+      - ./data:/app/backend/data
+    environment:
+      OLLAMA_BASE_URL: http://192.168.10.235:11434
+      ENABLE_SIGNUP: "false"
+      TZ: America/Toronto
