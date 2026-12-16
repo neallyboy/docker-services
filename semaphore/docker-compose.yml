@@ -29,7 +29,7 @@ services:
     restart: unless-stopped
     ports:
       - 3001:3000
-    image: semaphoreui/semaphore:v2.20.24
+    image: semaphoreui/semaphore:v2.20.25
     labels:
       - wud.trigger.include=dockercompose.semaphore,gotify.local
       - wud.watch.digest=true
