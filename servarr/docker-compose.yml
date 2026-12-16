@@ -3,6 +3,9 @@ services:
 # -----------------------------------------------------------
 # Sabnzbd Docker Compose Configuration
 # Description: Usenet download client
+# Note: since SABnzbd 5.2.0, sabnzbd.ini must trust the reverse proxy
+# (verify_xff_header = 1, xff_trusted_hosts = 192.168.10.93) or every
+# proxied request is refused. See README "Servarr" section.
 # -----------------------------------------------------------
   sabnzbd:
     container_name: sabnzbd

@@ -126,6 +126,20 @@ Each service has its own `.env` file for configuration. Ensure these files are p
   other by container name (`http://radarr:7878`, `http://sabnzbd:8081`, and so on).
 - **Plex transcodes** go to a 4 GB tmpfs at `/transcode` (Plex setting "Transcoder
   temporary directory" = `/transcode`), not the Ceph rootfs.
+- **SABnzbd behind the reverse proxy (since 2026-12-15)**: SABnzbd 5.2.0 refuses any
+  request that carries an `X-Forwarded-For` header unless the sending proxy is
+  trusted. After that update the web UI was unreachable through
+  `sabnzbd.lan.digitalflex.ca`, and the log showed
+  `Refused connection from: [::ffff:192.168.10.93] ... X-Forwarded-For received while verify_xff_header is off`.
+  The fix lives in `/media/servarr/sabnzbd/config/sabnzbd.ini`, outside this repo:
+  ```ini
+  verify_xff_header = 1
+  xff_trusted_hosts = 192.168.10.93, ::ffff:192.168.10.93
+  ```
+  `192.168.10.93` is the reverse proxy. If the proxy changes IP, update
+  `xff_trusted_hosts`, either in the web UI (Config → Special) or in the ini while
+  the container is stopped. SABnzbd rewrites the ini on shutdown, so edits made
+  while it runs are lost. Going directly to `http://<host>:8081` is not affected.
 
 ---
 
