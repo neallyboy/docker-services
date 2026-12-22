@@ -7,7 +7,7 @@
 # Run with docker compose up -d
 services:
   scrutiny:
-    image: ghcr.io/analogj/scrutiny:v0.10-web
+    image: ghcr.io/analogj/scrutiny:v0.11-web
     container_name: scrutiny
     restart: always
     labels:
