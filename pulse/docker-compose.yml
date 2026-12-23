@@ -7,7 +7,7 @@
 # Run with docker compose up -d
 services:
   pulse:
-    image: rcourtman/pulse:v6.10.0
+    image: rcourtman/pulse:v6.11.0
     container_name: pulse
     restart: always
     labels:
