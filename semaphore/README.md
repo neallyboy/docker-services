@@ -101,7 +101,10 @@ did: `update-apt-packages-pve-hosts` only covers the Proxmox hosts, PBS and PDM.
 4. Print one summary line per container (packages upgraded, and whether
    `/var/run/reboot-required` exists). **Containers are never rebooted**; restart
    the ones flagged when convenient.
-5. Fail the job (Gotify alert) if any container's upgrade failed
+5. Fail the job (Gotify alert) if any container's upgrade failed, or if a
+   systemd service that was fine before the upgrade is failed (or stuck in a
+   restart loop) 20 seconds after it. The summary names the service (`SERVICES DOWN: ...`). Added after the
+   first run on 2026-12-24 restarted Postgres in 113 and left `immich-web` down.
 
 The three nodes run in parallel, so a failure on one doesn't stop the others.
 A new container is picked up automatically; to leave one out, add its CTID to

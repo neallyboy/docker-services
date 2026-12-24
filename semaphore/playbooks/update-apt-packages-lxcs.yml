@@ -31,16 +31,35 @@
           debian|ubuntu) ;;
           *) echo "SKIPPED: ostype '$ostype' is not apt-based"; exit 0 ;;
         esac
+        failed_units() {
+          pct exec {{ item }} -- systemctl list-units --all --state=failed,auto-restart --no-legend --plain | awk '{print $1}' | sort
+        }
+        failed_before=$(failed_units)
+        rc=0
         pct exec {{ item }} -- env DEBIAN_FRONTEND=noninteractive sh -c '
           apt-get -q update &&
           apt-get -yq -o DPkg::Lock::Timeout=120 \
             -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
             dist-upgrade &&
           apt-get -yq autoremove &&
-          apt-get -q autoclean' 2>&1
+          apt-get -q autoclean' 2>&1 || rc=$?
+        # An upgrade can restart a database under an app and leave the app
+        # down (immich-web, 2026-12-24). Give services time to settle, then
+        # report units that are failed or stuck in a restart loop and were not
+        # before the upgrade.
+        sleep 20
+        if failed_after=$(failed_units); then
+          newly_failed=$(comm -13 <(echo "$failed_before") <(echo "$failed_after") | xargs)
+          if [ -n "$newly_failed" ]; then
+            echo "NEWLY_FAILED: $newly_failed"
+          fi
+        else
+          echo "NEWLY_FAILED: (could not read service state)"
+        fi
         if pct exec {{ item }} -- test -e /var/run/reboot-required; then
           echo "REBOOT_REQUIRED"
         fi
+        exit "$rc"
       args:
         executable: /bin/bash
       loop: "{{ cts_to_update }}"
@@ -55,7 +74,9 @@
           {{ 'FAILED (rc ' ~ item.rc ~ ')' if item.rc != 0
              else ('SKIPPED' if item.stdout is search('^SKIPPED')
              else (item.stdout | regex_search('(?m)^\d+ upgraded.*$') | default('no changes', true))) }}{{
-          ' - needs a reboot' if item.stdout is search('REBOOT_REQUIRED') else '' }}
+          ' - needs a reboot' if item.stdout is search('REBOOT_REQUIRED') else '' }}{{
+          ' - SERVICES DOWN: ' ~ (item.stdout | regex_search('(?m)^NEWLY_FAILED: .*$') | replace('NEWLY_FAILED: ', ''))
+          if item.stdout is search('(?m)^NEWLY_FAILED: ') else '' }}
       loop: "{{ apt_result.results | default([]) }}"
       loop_control:
         label: "{{ item.item }}"
@@ -67,3 +88,11 @@
         quiet: true
       vars:
         failed_cts: "{{ apt_result.results | default([]) | rejectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
+
+    - name: Fail the job if an upgrade left a service down
+      ansible.builtin.assert:
+        that: broken_cts | length == 0
+        fail_msg: "services failed after the upgrade in CT {{ broken_cts | join(', ') }} on {{ inventory_hostname }}; see SERVICES DOWN in the summary above"
+        quiet: true
+      vars:
+        broken_cts: "{{ apt_result.results | default([]) | selectattr('stdout', 'search', '(?m)^NEWLY_FAILED: ') | map(attribute='item') | list }}"
